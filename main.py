@@ -1,4 +1,4 @@
-"""Command line entry point; --gui launches the optional Tkinter window."""
+# Command line entry point; --gui launches the optional Tkinter window
 import argparse
 from pathlib import Path
 from src.loader import DataLoader
