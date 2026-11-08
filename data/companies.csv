@@ -1,0 +1,6 @@
+company_id,company_name,rating,cancellation_policy
+COMP-001,SolRuta,4.5,Flexible 
+COMP-002,Camino Express,4.2,Moderate 
+COMP-003,CostaLink,3.8,Strict 
+COMP-004,VerdeBus,4.7,Flexible 
+COMP-005,NocheVia,4.0,Moderate
