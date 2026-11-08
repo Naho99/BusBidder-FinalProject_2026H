@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from src.models import Offer,Traveller
 from src.logging_config import get_logger
+from src.metaprogramming import register_ranking_strategy
 log=get_logger('busbidder.application','application.log')
 @dataclass
 class ScoredOffer:
@@ -18,6 +19,7 @@ class OfferRanker:
             if traveller.evaluates_as_valid(offer): accepted.append(offer)
             else: log.info('OFFER_FILTERED offer_id=%s traveller=%s',offer.offer_id,traveller.traveller_id)
         return accepted
+   
     @classmethod
     def rank_offers(cls,offers,traveller):
         valid=cls.filter_hard_constraints(offers,traveller)
@@ -39,3 +41,6 @@ class OfferRanker:
         result.sort(key=lambda x:(-x.total_score,x.offer.price_eur,x.offer.duration_hours,x.offer.offer_id))
         log.info('RANKING_COMPLETED traveller=%s ranking=%s',traveller.traveller_id,[(x.offer.offer_id,x.total_score) for x in result])
         return result
+@register_ranking_strategy("weighted")
+def weighted_ranking(offers, traveller):
+    return OfferRanker.rank_offers(offers, traveller)

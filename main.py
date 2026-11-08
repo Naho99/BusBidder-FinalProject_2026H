@@ -7,7 +7,13 @@ from src.ranking import OfferRanker
 from src.booking import BookingService
 from database.db_manager import BookingRepository
 ROOT=Path(__file__).resolve().parent
-PROFILES=[('Elena (Budget)', 'DEST-001',50,1,'08:00',(.60,.15,.15,.10)),('Carlos (Business)','DEST-001',100,0,'09:00',(.10,.40,.40,.10)),('Sofia (Flexible)','DEST-001',70,1,'10:00',(.15,.15,.10,.60))]
+
+PROFILES = [
+    ('Elena (Budget)', 'DEST-001', 50, 1, '08:00', (.60, .15, .15, .10)),
+    ('Carlos (Business)', 'DEST-001', 100, 0, '09:00', (.10, .40, .40, .10)),
+    ('Sofia (Flexible)', 'DEST-001', 70, 1, '10:00', (.15, .15, .10, .60))
+]
+
 # Load and validate the CSV data before starting the application.
 def load_marketplace(repository=None):
     destinations=DataLoader.load_destinations(ROOT/'data'/'destinations.csv')

@@ -1,6 +1,17 @@
+# Python cache
 __pycache__/
 *.pyc
+
+# Generated logs
+*.log
+
+# Local database
 *.db
-logs/*.log*
-validation_errors.log
-.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# IDE files
+.vscode/
+.idea/
