@@ -1,4 +1,4 @@
-"""Booking operations and recommendation explanations."""
+# Booking operations and recommendation explanations.
 import secrets,string,sqlite3
 from src.models import Booking
 from src.logging_config import get_logger

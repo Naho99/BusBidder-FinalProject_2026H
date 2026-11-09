@@ -1,5 +1,4 @@
-
-"""Registration of ranking strategies for BusBidder Spain."""
+# Registration of ranking strategies for BusBidder Spain.
 
 from typing import Callable
 

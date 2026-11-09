@@ -1,4 +1,4 @@
-"""Tkinter user interface. Business logic stays in backend modules."""
+# Tkinter user interface. Business logic stays in backend modules.
 import tkinter as tk
 from tkinter import ttk,messagebox
 from datetime import datetime

@@ -1,4 +1,5 @@
-"""Marketplace entities and traveller constraints."""
+# Marketplace entities and traveller constraints.
+
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
