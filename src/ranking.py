@@ -1,4 +1,4 @@
-"""Transparent four-criterion weighted-sum ranking."""
+# Transparent four-criterion weighted-sum ranking.
 from dataclasses import dataclass
 from datetime import datetime
 from src.models import Offer,Traveller

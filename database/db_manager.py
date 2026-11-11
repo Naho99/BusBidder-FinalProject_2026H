@@ -1,4 +1,4 @@
-"""SQLite persistence: atomic capacity changes and unique bookings."""
+# SQLite persistence: atomic capacity changes and unique bookings.
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Bounded log retention: five 1 MB files per category."""
+# Bounded log retention: five 1 MB files per category.
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path

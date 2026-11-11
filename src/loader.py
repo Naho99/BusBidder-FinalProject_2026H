@@ -1,4 +1,4 @@
-"""CSV ingestion with explicit rejection and full-row validation logs."""
+# CSV ingestion with explicit rejection and full-row validation logs.
 import csv,json,re
 from datetime import datetime
 from math import isfinite
