@@ -16,13 +16,13 @@ class BookingGUI:
         self.repo=BookingRepository();self.destinations,self.companies,self.offers,_=load_marketplace(self.repo)
         self.ranked=[];self.traveller=None
         form=ttk.LabelFrame(root,text='Travel preferences',padding=12);form.pack(fill='x',padx=12,pady=8)
-        self.name=tk.StringVar(value='Traveller');self.destination=tk.StringVar(value='Barcelona');self.date = tk.StringVar(value='15-12-2026')
+        self.name=tk.StringVar(value='Traveller');self.destination=tk.StringVar(value='Barcelona');self.date = tk.StringVar(value='01-11-2026')
         self.budget=tk.StringVar(value='80');self.transfers=tk.StringVar(value='1');self.time=tk.StringVar(value='09:00')
         self.flex=tk.BooleanVar(value=False)
 
         fields = [
             ('Name', self.name),
-            ('Travel date (sample: 15-12-2026)', self.date),
+            ('Travel date (sample: 01-11-2026)', self.date),
             ('Budget EUR', self.budget),
             ('Max transfers', self.transfers),
             ('Preferred time HH:MM', self.time)
