@@ -4,8 +4,9 @@ from datetime import datetime
 from math import isfinite
 from src.models import Company,Offer
 from src.logging_config import get_logger
+
 log=get_logger('busbidder.validation','validation.log')
-# Validate input records before using them in the marketplace.
+# Validate input records before using them in the marketplace
 class DataValidationError(ValueError): pass
 class InvalidRecordError(DataValidationError): pass
 class DataLoader:
