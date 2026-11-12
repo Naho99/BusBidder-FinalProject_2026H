@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from src.loader import DataLoader
+from src.profiles import PROFILE_WEIGHTS
 from src.models import Traveller
 from src.ranking import OfferRanker
 from src.booking import BookingService
@@ -9,9 +10,14 @@ from database.db_manager import BookingRepository
 ROOT=Path(__file__).resolve().parent
 
 PROFILES = [
-    ('Elena (Budget)', 'DEST-001', 50, 1, '08:00', (.60, .15, .15, .10)),
-    ('Carlos (Business)', 'DEST-001', 100, 0, '09:00', (.10, .40, .40, .10)),
-    ('Sofia (Flexible)', 'DEST-001', 70, 1, '10:00', (.15, .15, .10, .60))
+    ("Elena (Budget)", "DEST-001", 50, 1, "08:00",
+     tuple(PROFILE_WEIGHTS["Budget Traveler"].values())),
+
+    ("Carlos (Business)", "DEST-001", 100, 0, "09:00",
+     tuple(PROFILE_WEIGHTS["Business Traveler"].values())),
+
+    ("Sofia (Flexible)", "DEST-001", 70, 1, "10:00",
+     tuple(PROFILE_WEIGHTS["Flexible Traveler"].values())),
 ]
 
 # Load and validate the CSV data before starting the application.

@@ -8,6 +8,8 @@ from main import load_marketplace
 from src.models import Traveller
 from src.ranking import OfferRanker
 from src.booking import BookingService
+from src.profiles import PROFILE_WEIGHTS
+
 from database.db_manager import BookingRepository
 class BookingGUI:
     def __init__(self,root):
@@ -37,11 +39,7 @@ class BookingGUI:
         ttk.Checkbutton(form,text='Flexible ticket required',variable=self.flex).grid(row=5,column=1,sticky='w')
         # Profiles provide fixed, explainable weights while keeping the GUI simple.
         # Each profile uses four weights that add up to 1.0 (100%).
-        self.profile_weights = {
-            'Budget Traveler': {'price': 0.60, 'duration': 0.20, 'time': 0.10, 'flexibility': 0.10},
-            'Business Traveler': {'price': 0.10, 'duration': 0.40, 'time': 0.35, 'flexibility': 0.15},
-            'Flexible Traveler': {'price': 0.15, 'duration': 0.15, 'time': 0.15, 'flexibility': 0.55},
-        }
+        self.profile_weights = PROFILE_WEIGHTS
         self.profile = tk.StringVar(value='Budget Traveler')
         self.custom_weights = {
         'price': tk.StringVar(value='0.25'),
