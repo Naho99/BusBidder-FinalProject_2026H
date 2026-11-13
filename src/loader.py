@@ -77,16 +77,37 @@ class DataLoader:
             try:
                 if not cls.OFFER_ID_PATTERN.fullmatch(oid): raise InvalidRecordError('Invalid offer ID')
                 if oid in seen: raise InvalidRecordError('Duplicate offer ID')
-                seen.add(oid)
+                
                 if r['company_id'] not in companies or r['destination_id'] not in destinations: raise InvalidRecordError('Unknown company/destination')
                 dep=datetime.strptime(r['departure_time'],'%H:%M');arr=datetime.strptime(r['arrival_time'],'%H:%M')
-                date=r.get('travel_date') or '2026-12-15';datetime.strptime(date,'%Y-%m-%d')
-                price=float(r['price_eur']); duration=float(r['duration_hours']); transfers=int(r['transfers']); flex=int(r['flexibility_score']); seats=int(r['available_seats'])
+                date = r.get('travel_date') or '01-11-2026'
+                datetime.strptime(date, '%d-%m-%Y')
+
+                price=float(r['price_eur']); duration=float(r['duration_hours']); transfers=int(r['transfers']); 
+                flex=int(r['flexibility_score']); seats=int(r['available_seats'])
+                # Calculate journey duration, including overnight arrivals
+                calculated_minutes = (arr - dep).total_seconds() / 60
+                
+                if calculated_minutes < 0:
+                    calculated_minutes += 24 * 60
+                
+                recorded_minutes = duration * 60
+                
+                # Allow a one-minute tolerance for rounded durations
+                if abs(calculated_minutes - recorded_minutes) > 1:
+                    raise InvalidRecordError(
+                        f"Journey duration mismatch: expected {calculated_minutes / 60:.2f} hours, "
+                        f"received {duration:.2f} hours"
+                    )
                 if not all(map(isfinite,[price,duration])) or not (0<price<=10000 and 0<duration<=48 and 0<=transfers<=10 and 1<=flex<=5 and 0<=seats<=1000):
                     raise InvalidRecordError('Out-of-range numeric field')
+                
                 # Overnight arrivals are allowed; departure and arrival dates need not be identical.
                 offer=Offer(oid,r['company_id'],r['destination_id'],r['departure_time'],r['arrival_time'],duration,price,transfers,flex,seats,date)
-                result.append(offer);log.info('OFFER_ACCEPTED offer_id=%s record=%s',oid,json.dumps(r,ensure_ascii=False))
+                result.append(offer)
+                seen.add(oid)
+                log.info('OFFER_ACCEPTED offer_id=%s record=%s',
+                         oid,json.dumps(r,ensure_ascii=False))
             except (ValueError,KeyError,TypeError) as e:
                 errors+=1;log.warning('OFFER_REJECTED offer_id=%s line=%s reason=%s record=%s',oid,i,e,json.dumps(r,ensure_ascii=False))
         return result,errors

@@ -21,7 +21,7 @@ class BusBidderTests(unittest.TestCase):
         cls.dest,cls.companies,cls.offers,cls.errors=load_marketplace()
     def traveller(self,**kw):
         args=dict(traveller_id='TRV-001',name='Test',target_destination_id='DEST-001',max_budget_eur=100,
-                  max_transfers=1,preferred_departure_time='08:00',weights={'price':.4,'duration':.25,'time':.15,'flexibility':.2},travel_date='2026-12-15')
+                  max_transfers=1,preferred_departure_time='08:00',weights={'price':.4,'duration':.25,'time':.15,'flexibility':.2},travel_date='01-11-2026')
         args.update(kw);return Traveller(**args)
     def test_normal_dataset(self):
         self.assertEqual(len(self.companies),5);self.assertEqual(len(self.dest),15)
@@ -98,7 +98,7 @@ class BusBidderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path=Path(d)/'offers.csv'
             fields=['offer_id','company_id','destination_id','departure_time','arrival_time','duration_hours','price_eur','transfers','flexibility_score','available_seats','travel_date']
-            base=dict(zip(fields,['OFF-9001','COMP-001','DEST-001','08:00','14:00','6','40','0','5','2','2026-12-15']))
+            base=dict(zip(fields,['OFF-9001','COMP-001','DEST-001','08:00','14:00','6','40','0','5','2','01-11-2026']))
             rows=[base,{**base,'offer_id':'BAD-9002'},{**base,'offer_id':'OFF-9003','price_eur':''},{**base,'offer_id':'OFF-9004','departure_time':'25:90'},{**base,'offer_id':'OFF-9005','available_seats':'-1'}]
             with path.open('w',newline='') as f:
                 w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)

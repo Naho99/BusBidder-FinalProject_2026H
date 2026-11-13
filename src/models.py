@@ -23,7 +23,7 @@ class Offer:
     transfers: int
     flexibility_score: int
     available_seats: int
-    travel_date: str = '2026-12-15'
+    travel_date: str = '01-11-2026'
 
 # A traveler stores both mandatory limits and ranking preferences.
 class Traveller:
@@ -82,7 +82,7 @@ class Traveller:
         datetime.strptime(preferred_departure_time, '%H:%M')
 
         if travel_date:
-            datetime.strptime(travel_date, '%Y-%m-%d')
+            datetime.strptime(travel_date, '%d-%m-%Y')
 
         self.traveller_id = traveller_id
         self.name = name

@@ -133,7 +133,7 @@ class BookingGUI:
                 self.name.get(),
                 destination,
                 float(self.budget.get()),
-                int(self.transfers.get()),
+                self.transfers.get(),
                 self.time.get(),
                 weights,
                 travel_date,
