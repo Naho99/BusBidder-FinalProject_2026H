@@ -1,14 +1,15 @@
 # Tkinter user interface. Business logic stays in backend modules.
-from logging import root
 import tkinter as tk
 from tkinter import ttk,messagebox
 from datetime import datetime
 from uuid import uuid4
 from main import load_marketplace
 from src.models import Traveller
-from src.ranking import OfferRanker
 from src.booking import BookingService
 from src.profiles import PROFILE_WEIGHTS
+from src.metaprogramming import get_ranking_strategy
+import src.ranking  # Registers the weighted ranking strategy
+
 
 from database.db_manager import BookingRepository
 class BookingGUI:
@@ -143,7 +144,8 @@ class BookingGUI:
             for o in self.offers:
                 o.available_seats = self.repo.remaining(o.offer_id)
 
-            self.ranked = OfferRanker.rank_offers(
+
+            self.ranked = get_ranking_strategy("weighted")(
                 self.offers, self.traveller
             )
 
@@ -208,7 +210,13 @@ class BookingGUI:
         if not messagebox.askyesno('Confirm booking',f'Book {offer.offer_id} for €{offer.price_eur:.2f}?'):return
         try:
             booking=BookingService.create_booking(self.traveller,offer,company.cancellation_policy,self.repo)
-            messagebox.showinfo('Booking confirmed',f'Reference: {booking.booking_reference}\nOffer: {booking.offer_id}\nFare: {booking.cancellation_policy}\nPrice: €{booking.final_price_eur:.2f}')
+            messagebox.showinfo(
+               "Booking confirmed",
+               f"Reference: {booking.booking_reference}\n"
+               f"Offer: {booking.offer_id}\n"
+               f"Cancellation policy: {booking.cancellation_policy}\n"
+               f"Price: €{booking.final_price_eur:.2f}"
+           )
             # Refresh the table so the new seat count is visible.
             self.search()
         except Exception as e:messagebox.showerror('Booking failed',str(e))

@@ -14,7 +14,7 @@ class BookingService:
     def create_booking(cls,traveller,offer,cancellation_policy=None,repository=None):
         if not traveller.evaluates_as_valid(offer): raise ValueError('Offer does not satisfy traveller constraints')
         policy=cancellation_policy or 'STANDARD'
-        if repository:
+        if repository is not None:
             for _ in range(10): 
                 ref=cls.generate_booking_reference()
                 try:

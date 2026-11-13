@@ -4,6 +4,14 @@ from typing import Callable
 
 RANKING_STRATEGIES = {}
 
+def get_ranking_strategy(name: str):
+    """Retrieve a registered ranking strategy by name."""
+    if name not in RANKING_STRATEGIES:
+        raise ValueError(
+            f"Unknown ranking strategy: '{name}'"
+        )
+
+    return RANKING_STRATEGIES[name]
 
 def register_ranking_strategy(name: str):
     """Register a ranking strategy using a decorator."""

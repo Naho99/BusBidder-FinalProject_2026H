@@ -27,10 +27,19 @@ class BookingRepository:
         # Import new offers only: do not reset persisted seat counts on restart.
         with self.connect() as con:
             con.executemany('INSERT OR IGNORE INTO offers(offer_id,seats) VALUES (?,?)',[(o.offer_id,o.available_seats) for o in offers])
-    def remaining(self,offer_id):
+    def remaining(self, offer_id):
         with self.connect() as con:
-            row=con.execute('SELECT seats FROM offers WHERE offer_id=?',(offer_id,)).fetchone()
-            return row[0] if row else None
+            row = con.execute(
+                "SELECT seats FROM offers WHERE offer_id = ?",
+                (offer_id,)
+            ).fetchone()
+    
+            if row is None:
+                raise ValueError(
+                    f"Offer '{offer_id}' was not found in the database."
+                )
+    
+            return row[0]
     def reserve(self,reference,traveller,offer,policy):
         with self.connect() as con:
             con.execute('BEGIN IMMEDIATE')

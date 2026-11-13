@@ -27,25 +27,82 @@ class Offer:
 
 # A traveler stores both mandatory limits and ranking preferences.
 class Traveller:
-    CRITERIA = ('price','duration','time','flexibility')
-    def __init__(self, traveller_id, name, target_destination_id, max_budget_eur,
-                 max_transfers, preferred_departure_time, weights, travel_date=None,
-                 require_flexible=False):
-        if set(weights) != set(self.CRITERIA) or any(not isfinite(float(v)) or not 0 <= float(v) <= 1 for v in weights.values()) or abs(sum(weights.values())-1)>1e-6:
-            raise ValueError('Four nonnegative weights (price, duration, time, flexibility) must total 1.0')
-        if not isfinite(float(max_budget_eur)) or max_budget_eur <= 0 or max_transfers < 0:
-            raise ValueError('Invalid budget or transfers')
-        datetime.strptime(preferred_departure_time,'%H:%M')
-        if travel_date: datetime.strptime(travel_date,'%Y-%m-%d')
-        self.traveller_id=traveller_id; self.name=name; self.target_destination_id=target_destination_id
-        self.max_budget_eur=max_budget_eur; self.max_transfers=max_transfers
-        self.preferred_departure_time=preferred_departure_time; self.weights=weights
-        self.travel_date=travel_date; self.require_flexible=require_flexible
+    CRITERIA = ('price', 'duration', 'time', 'flexibility')
+
+    def __init__(self, traveller_id, name, target_destination_id,
+                 max_budget_eur, max_transfers, preferred_departure_time,
+                 weights, travel_date=None, require_flexible=False):
+
+        try:
+            if set(weights) != set(self.CRITERIA):
+                raise ValueError("Invalid ranking criteria")
+
+            weights = {
+                key: float(value)
+                for key, value in weights.items()
+            }
+
+            if (
+                any(
+                    not isfinite(value) or not 0 <= value <= 1
+                    for value in weights.values()
+                )
+                or abs(sum(weights.values()) - 1.0) > 1e-6
+            ):
+                raise ValueError("Invalid ranking weights")
+
+        except (TypeError, ValueError) as e:
+            raise ValueError(
+                "Four nonnegative weights must total 1.0"
+            ) from e
+
+        try:
+            max_budget_eur = float(max_budget_eur)
+            
+            transfers_value = float(max_transfers)
+            
+            if not isfinite(transfers_value) or not transfers_value.is_integer():
+                raise ValueError("Transfers must be a whole number")
+            
+            max_transfers = int(transfers_value)
+            
+        
+            if (
+                not isfinite(max_budget_eur)
+                or max_budget_eur <= 0
+                or max_transfers < 0
+            ):
+                raise ValueError("Invalid budget or transfers")
+        
+        except (ValueError, TypeError) as e:
+            raise ValueError(
+                "Budget must be positive and transfers must be nonnegative"
+            ) from e
+
+        datetime.strptime(preferred_departure_time, '%H:%M')
+
+        if travel_date:
+            datetime.strptime(travel_date, '%Y-%m-%d')
+
+        self.traveller_id = traveller_id
+        self.name = name
+        self.target_destination_id = target_destination_id
+        self.max_budget_eur = max_budget_eur
+        self.max_transfers = max_transfers
+        self.preferred_departure_time = preferred_departure_time
+        self.weights = weights
+        self.travel_date = travel_date
+        self.require_flexible = require_flexible
+
     def evaluates_as_valid(self, offer):
-        return (offer.destination_id==self.target_destination_id and offer.price_eur<=self.max_budget_eur
-                and offer.transfers<=self.max_transfers and offer.available_seats>0
-                and (not self.travel_date or offer.travel_date==self.travel_date)
-                and (not self.require_flexible or offer.flexibility_score>=4))
+        return (
+            offer.destination_id == self.target_destination_id
+            and offer.price_eur <= self.max_budget_eur
+            and offer.transfers <= self.max_transfers
+            and offer.available_seats > 0
+            and (not self.travel_date or offer.travel_date == self.travel_date)
+            and (not self.require_flexible or offer.flexibility_score >= 4)
+        )
 
 @dataclass
 class Booking:

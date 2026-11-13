@@ -23,12 +23,35 @@ class DataLoader:
     def clean(row):
         return {str(k).strip():str(v or '').strip() for k,v in row.items() if k is not None}
     @classmethod
-    def load_destinations(cls,path):
-        result={}
-        for raw in cls.rows(path):
-            r=cls.clean(raw); did=r['destination_id']
-            if not cls.DESTINATION_ID_PATTERN.fullmatch(did) or not r['destination_name']: raise InvalidRecordError('Invalid destination '+str(r))
-            result[did]=r['destination_name']
+    def load_destinations(cls, path):
+        result = {}
+    
+        for i, raw in enumerate(cls.rows(path), 2):
+            r = cls.clean(raw)
+    
+            try:
+                did = r["destination_id"]
+                name = r["destination_name"]
+    
+                if not cls.DESTINATION_ID_PATTERN.fullmatch(did):
+                    raise InvalidRecordError("Invalid destination ID")
+    
+                if not name:
+                    raise InvalidRecordError("Missing destination name")
+    
+                if did in result:
+                    raise InvalidRecordError("Duplicate destination ID")
+    
+                result[did] = name
+    
+            except (ValueError, KeyError, TypeError) as e:
+                log.warning(
+                    "DESTINATION_REJECTED line=%s reason=%s record=%s",
+                    i,
+                    e,
+                    json.dumps(r, ensure_ascii=False)
+                )
+    
         return result
     @classmethod
     def load_companies(cls,path):

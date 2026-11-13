@@ -5,6 +5,7 @@ from src.loader import DataLoader
 from src.profiles import PROFILE_WEIGHTS
 from src.models import Traveller
 from src.ranking import OfferRanker
+from src.metaprogramming import get_ranking_strategy
 from src.booking import BookingService
 from database.db_manager import BookingRepository
 ROOT=Path(__file__).resolve().parent
@@ -34,7 +35,7 @@ def run_pipeline():
     print(f'Loaded {len(companies)} companies, {len(destinations)} destinations, {len(offers)} offers; {errors} invalid.')
     for i,(name,destination,budget,transfers,time,weights) in enumerate(PROFILES,1):
         traveller=Traveller(f'TRV-{i:03}',name,destination,budget,transfers,time,dict(zip(Traveller.CRITERIA,weights)))
-        ranked=OfferRanker.rank_offers(offers,traveller)
+        ranked = get_ranking_strategy("weighted")(offers, traveller)
         print(f'\n{name}: {len(ranked)} eligible offers')
         for s in ranked[:5]: print(f'  {s.offer.offer_id} €{s.offer.price_eur:.2f} score={s.total_score} breakdown={s.score_breakdown}')
         if ranked:print(BookingService.generate_explanation(ranked[0],companies[ranked[0].offer.company_id].name))
