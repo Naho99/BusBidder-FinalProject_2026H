@@ -124,9 +124,8 @@ class BookingGUI:
                 k for k, v in self.destinations.items()
                 if v == self.destination.get()
             )
-            travel_date = datetime.strptime(
-               self.date.get(), '%d-%m-%Y'
-            ).strftime('%Y-%m-%d')
+
+            travel_date = self.date.get()
 
             self.traveller = Traveller(
                 'TRV-' + uuid4().hex[:12].upper(),
@@ -205,7 +204,14 @@ class BookingGUI:
         )
     def book(self):
         selected=self.tree.selection()
-        if not selected or not self.traveller:messagebox.showwarning('Select an offer','Search and select an offer first.');return
+
+        if not selected or not self.traveller:
+            messagebox.showwarning(
+                "Select an offer",
+                "Search and select an offer first."
+            )
+            return
+
         offer=next(s.offer for s in self.ranked if s.offer.offer_id==selected[0]);company=self.companies[offer.company_id]
         if not messagebox.askyesno('Confirm booking',f'Book {offer.offer_id} for €{offer.price_eur:.2f}?'):return
         try:

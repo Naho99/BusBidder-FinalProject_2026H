@@ -42,14 +42,17 @@ class Traveller:
                 for key, value in weights.items()
             }
 
-            if (
-                any(
-                    not isfinite(value) or not 0 <= value <= 1
-                    for value in weights.values()
-                )
-                or abs(sum(weights.values()) - 1.0) > 1e-6
-            ):
-                raise ValueError("Invalid ranking weights")
+            for value in weights.values():
+                if not isfinite(value):
+                    raise ValueError("Weights must be finite numbers")
+            
+                if value < 0 or value > 1:
+                    raise ValueError("Each weight must be between 0 and 1")
+            
+            if abs(sum(weights.values()) - 1.0) > 0.000001:
+                raise ValueError("Weights must add up to 1.0")
+
+
 
         except (TypeError, ValueError) as e:
             raise ValueError(
