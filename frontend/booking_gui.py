@@ -104,81 +104,111 @@ class BookingGUI:
 
     # Apply the selected preferences and show the best eligible offers.
     def search(self):
-        try:
-            if self.profile.get() == 'Custom':
-                weights = {
-                    key: float(variable.get())
-                    for key, variable in self.custom_weights.items()
-                }
-
-                if any(value < 0 or value > 1 for value in weights.values()):
-                    raise ValueError("Each weight must be between 0 and 1.")
-
-                if abs(sum(weights.values()) - 1.0) > 0.000001:
-                    raise ValueError("The weights must add up to 1.0.")
-
-            else:
-                weights = self.profile_weights[self.profile.get()].copy()
-
-            destination = next(
-                k for k, v in self.destinations.items()
-                if v == self.destination.get()
-            )
-
-            travel_date = self.date.get()
-
-            self.traveller = Traveller(
-                'TRV-' + uuid4().hex[:12].upper(),
-                self.name.get(),
-                destination,
-                float(self.budget.get()),
-                self.transfers.get(),
-                self.time.get(),
-                weights,
-                travel_date,
-                self.flex.get()
-            )
-
-            # Read current seats from the database.
-            for o in self.offers:
-                o.available_seats = self.repo.remaining(o.offer_id)
-
-
-            self.ranked = get_ranking_strategy("weighted")(
-                self.offers, self.traveller
-            )
-
-            for row in self.tree.get_children():
-                self.tree.delete(row)
-
-            for s in self.ranked:
-                o = s.offer
-                self.tree.insert(
-                    '', 'end',
-                    iid=o.offer_id,
-                    values=(
-                        o.offer_id,
-                        self.companies[o.company_id].name,
-                        o.departure_time,
-                        f'€{o.price_eur:.2f}',
-                        f'{o.duration_hours}h',
-                        o.transfers,
-                        o.flexibility_score,
-                        o.available_seats,
-                        s.total_score
-                    )
+            try:
+                # Validate name
+                if not self.name.get().strip():
+                    raise ValueError("Please enter your name.")
+    
+                # Validate budget
+                if not self.budget.get().strip():
+                    raise ValueError("Please enter a budget in EUR.")
+    
+                # Get ranking weights
+                if self.profile.get() == 'Custom':
+                    if any(
+                        not variable.get().strip()
+                        for variable in self.custom_weights.values()
+                    ):
+                        raise ValueError("Please fill in all four ranking weights.")
+    
+                    weights = {
+                        key: float(variable.get())
+                        for key, variable in self.custom_weights.items()
+                    }
+    
+                    if any(value < 0 or value > 1 for value in weights.values()):
+                        raise ValueError("Each weight must be between 0 and 1.")
+    
+                    if abs(sum(weights.values()) - 1.0) > 0.000001:
+                        raise ValueError("The weights must add up to 1.0.")
+                else:
+                    weights = self.profile_weights[self.profile.get()].copy()
+    
+                destination = next(
+                    k for k, v in self.destinations.items()
+                    if v == self.destination.get()
                 )
-
-            self.explanation.set(
-                BookingService.generate_explanation(
-                    self.ranked[0],
-                    self.companies[self.ranked[0].offer.company_id].name
-            ) if self.ranked else 'No eligible offers. Adjust constraints.'
-)
-
-        except Exception as e:
-            messagebox.showerror('Invalid request', str(e))
-    # Save the selected booking, then refresh the displayed seat count.
+    
+                travel_date = self.date.get()
+    
+                self.traveller = Traveller(
+                    'TRV-' + uuid4().hex[:12].upper(),
+                    self.name.get().strip(),
+                    destination,
+                    float(self.budget.get()),
+                    self.transfers.get(),
+                    self.time.get(),
+                    weights,
+                    travel_date,
+                    self.flex.get()
+                )
+    
+                # Read current seats from the database
+                for o in self.offers:
+                    o.available_seats = self.repo.remaining(o.offer_id)
+    
+                self.ranked = get_ranking_strategy("weighted")(
+                    self.offers, self.traveller
+                )
+    
+                # Clear previous results
+                for row in self.tree.get_children():
+                    self.tree.delete(row)
+    
+                self.score_details.set(
+                    "Select an offer to see its scores."
+                )
+    
+                # Display ranked offers
+                for s in self.ranked:
+                    o = s.offer
+    
+                    self.tree.insert(
+                        '', 'end',
+                        iid=o.offer_id,
+                        values=(
+                            o.offer_id,
+                            self.companies[o.company_id].name,
+                            o.departure_time,
+                            f'€{o.price_eur:.2f}',
+                            f'{o.duration_hours}h',
+                            o.transfers,
+                            o.flexibility_score,
+                            o.available_seats,
+                            s.total_score
+                        )
+                    )
+    
+                # Show explanation or no-results message
+                if not self.ranked:
+                    self.explanation.set(
+                        "No eligible offers. Adjust your budget or preferences."
+                    )
+                    messagebox.showinfo(
+                        "No offers found",
+                        "No bus offers match your selected budget and preferences."
+                    )
+                else:
+                    self.explanation.set(
+                        BookingService.generate_explanation(
+                            self.ranked[0],
+                            self.companies[self.ranked[0].offer.company_id].name
+                        )
+                    )
+    
+            except Exception as e:
+                messagebox.showerror("Invalid request", str(e))
+        # Save the selected booking, then refresh the displayed seat count.
     def show_score_breakdown(self, event=None):
         selected = self.tree.selection()
 

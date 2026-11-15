@@ -117,10 +117,13 @@ class BusBidderTests(unittest.TestCase):
             repo.sync_offers([offer])
             traveller = self.traveller()
     
-            # First booking succeeds.
-            repo.reserve(
-                "BUS-1234-ABCD", traveller, offer, "Flexible"
-            )
+            repo.reserve("BUS-1234-ABCD", traveller, offer, "Flexible")
+            self.assertEqual(repo.remaining(offer.offer_id), 1)
+    
+            with self.assertRaises(sqlite3.IntegrityError):
+                repo.reserve("BUS-1234-ABCD", traveller, offer, "Flexible")
+    
+            self.assertEqual(repo.remaining(offer.offer_id), 1)
 
     def test_invalid_transfer_limits(self):
         weights = {
