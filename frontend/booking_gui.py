@@ -18,7 +18,7 @@ class BookingGUI:
         # Load the marketplace and connect to saved bookings.
         self.repo=BookingRepository();self.destinations,self.companies,self.offers,_=load_marketplace(self.repo)
         self.ranked=[];self.traveller=None
-        form=ttk.LabelFrame(root,text='Travel preferences',padding=12);form.pack(fill='x',padx=12,pady=8)
+        form=ttk.LabelFrame(root,text='Travel preferences',padding=12);form.pack(fill='x',padx=12,pady=4)
         self.name=tk.StringVar(value='Traveller');self.destination=tk.StringVar(value='Barcelona');self.date = tk.StringVar(value='01-11-2026')
         self.budget=tk.StringVar(value='80');self.transfers=tk.StringVar(value='1');self.time=tk.StringVar(value='09:00')
         self.flex=tk.BooleanVar(value=False)
@@ -50,15 +50,23 @@ class BookingGUI:
         }
         profile_frame = ttk.LabelFrame(root, text='Traveler type', padding=8)
         profile_frame.pack(fill='x', padx=12)
-        ttk.Label(profile_frame, text='Choose what matters most:').grid(row=0, column=0, padx=5)
+        # Keep the label and dropdown together in their own frame.
+        selection_frame = ttk.Frame(profile_frame)
+        selection_frame.grid(row=0, column=0, columnspan=3, sticky='w')
+
+        ttk.Label(
+            selection_frame,
+            text='Choose what matters most:'
+        ).pack(side='left', padx=5)
+
         ttk.Combobox(
-        profile_frame,
-        textvariable=self.profile,
-        values=list(self.profile_weights) + ['Custom'],
-        state='readonly',
-        width=22
-        ).grid(row=0, column=1, padx=5)
-        ttk.Button(profile_frame, text='Search & Rank', command=self.search).grid(row=0, column=2, padx=18)
+            selection_frame,
+            textvariable=self.profile,
+            values=list(self.profile_weights) + ['Custom'],
+            state='readonly',
+            width=22
+        ).pack(side='left', padx=5)
+        ttk.Button(profile_frame, text='Search & Rank', command=self.search).grid(row=4, column=0, columnspan=2, sticky='w', padx=5, pady=8)
         self.profile_description = tk.StringVar()
         ttk.Label(profile_frame, textvariable=self.profile_description).grid(row=1, column=0, columnspan=3, sticky='w', padx=5, pady=(6, 0))
         self.profile.trace_add('write', self.update_profile_description)
@@ -79,21 +87,46 @@ class BookingGUI:
                 row=1, column=col, padx=5
             )
         columns=('offer','company','departure','price','duration','transfers','flexibility','seats','score')
-        self.tree=ttk.Treeview(root,columns=columns,show='headings',height=13)
+        self.tree=ttk.Treeview(root,columns=columns,show='headings',height=5)
         for c in columns:self.tree.heading(c,text=c.title());self.tree.column(c,width=100,anchor='center')
         self.tree.pack(fill='both',expand=True,padx=12,pady=8)
         self.tree.bind('<<TreeviewSelect>>', self.show_score_breakdown)
-        self.explanation=tk.StringVar(value='Search for offers to view rankings and select a booking.')
-        ttk.Label(root,textvariable=self.explanation,wraplength=980).pack(fill='x',padx=12,pady=4)
+
+
+        # Bottom section: explanations on the left, booking button on the right
+        bottom_frame = ttk.Frame(root)
+        bottom_frame.pack(side='bottom', fill='x', padx=12, pady=3)
+
+        text_frame = ttk.Frame(bottom_frame)
+        text_frame.pack(side='left', fill='x', expand=True)
+
+        self.explanation = tk.StringVar(
+            value='Search for offers to view rankings and select a booking.'
+        )
+
+        ttk.Label(
+            text_frame,
+            textvariable=self.explanation,
+            wraplength=650
+        ).pack(anchor='w', pady=2)
+
         self.score_details = tk.StringVar(
             value='Select an offer to see its scores.'
         )
+
         ttk.Label(
-            root, textvariable=self.score_details, wraplength=980
-        ).pack(fill='x', padx=12, pady=4)
+            text_frame,
+            textvariable=self.score_details,
+            wraplength=650
+        ).pack(anchor='w', pady=4)
 
+        ttk.Button(
+            bottom_frame,
+            text='Confirm selected booking',
+            command=self.book
+        ).pack(side='right', padx=10, pady=8)
 
-        ttk.Button(root,text='Confirm selected booking',command=self.book).pack(pady=8)
+        
     def update_profile_description(self, *_):
         descriptions = {
             'Budget Traveler': 'Prioritizes affordable tickets.',

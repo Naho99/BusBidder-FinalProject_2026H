@@ -21,7 +21,7 @@ PROFILES = [
      tuple(PROFILE_WEIGHTS["Flexible Traveler"].values())),
 ]
 
-# Load and validate the CSV data before starting the application.
+# Loads and validate the CSV data before starting the application.
 def load_marketplace(repository=None):
     destinations=DataLoader.load_destinations(ROOT/'data'/'destinations.csv')
     companies=DataLoader.load_companies(ROOT/'data'/'companies.csv')
