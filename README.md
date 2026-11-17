@@ -8,6 +8,7 @@
 # How to run
 Open a terminal in the project folder and run:
 - python main.py --gui 
+
 Remember to enter your travel details, choose a traveler profile, and click Search & Rank. Select an offer and click Confirm selected booking to book a seat.
 The included example offers use the travel date 01-11-2026, so use this date when trying the application.
 
