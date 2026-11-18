@@ -4,6 +4,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def get_logger(name, filename):
+    """Creates or retrieves a logger with rotating file output."""
     logger=logging.getLogger(name)
     if not logger.handlers:
         (ROOT/'logs').mkdir(exist_ok=True)

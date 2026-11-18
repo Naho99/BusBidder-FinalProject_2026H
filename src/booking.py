@@ -3,15 +3,18 @@ import secrets,string,sqlite3
 from src.models import Booking
 from src.logging_config import get_logger
 log=get_logger('busbidder.application','application.log')
+
 # Booking rules are separate from the graphical interface.
 class BookingService:
     @staticmethod
     def generate_booking_reference():
+        """Generate a booking reference using random digits and uppercase letters."""
         digits=''.join(secrets.choice(string.digits) for _ in range(4))
         letters=''.join(secrets.choice(string.ascii_uppercase) for _ in range(4))
         return f'BUS-{digits}-{letters}'
     @classmethod
     def create_booking(cls,traveller,offer,cancellation_policy=None,repository=None):
+        """Validate an offer, reserve a seat, and return the confirmed booking."""
         if not traveller.evaluates_as_valid(offer): raise ValueError('Offer does not satisfy traveller constraints')
         policy=cancellation_policy or 'STANDARD'
         if repository is not None:
@@ -32,6 +35,7 @@ class BookingService:
         return booking
     @staticmethod
     def generate_explanation(scored_offer,company_name):
+        """Explain the highest-ranked offer using its strongest and weakest scores."""
         o=scored_offer.offer;b=scored_offer.score_breakdown
         strongest=max(b,key=b.get);weakest=min(b,key=b.get)
         return (f'{company_name} ({o.offer_id}) ranks first for these preferences with {scored_offer.total_score:.1f}/100. '

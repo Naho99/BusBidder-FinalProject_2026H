@@ -29,6 +29,7 @@ class Offer:
 class Traveller:
     CRITERIA = ('price', 'duration', 'time', 'flexibility')
 
+    """Validates and store the traveller's constraints and preference weights."""
     def __init__(self, traveller_id, name, target_destination_id,
                  max_budget_eur, max_transfers, preferred_departure_time,
                  weights, travel_date=None, require_flexible=False):
@@ -98,6 +99,7 @@ class Traveller:
         self.require_flexible = require_flexible
 
     def evaluates_as_valid(self, offer):
+        """Check whether an offer satisfies all mandatory traveller constraints."""
         return (
             offer.destination_id == self.target_destination_id
             and offer.price_eur <= self.max_budget_eur

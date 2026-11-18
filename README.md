@@ -3,7 +3,7 @@
  BusBidder Spain is a Python application for comparing and booking bus tickets in Spain. It filters offers based on a traveler's requirements and ranks the remaining options by price, journey duration, departure time and ticket flexibility.
 # Requirements
 - Python 3.10 or newer
-- Tkinter for the graphical interface (usually included with Python)
+- Tkinter for the graphical interface (usually included with Python) If not, install it as a extenstion on marketplace (Tkinter)
 - No additional Python packages are required
 # How to run
 Open a terminal in the project folder and run:

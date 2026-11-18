@@ -17,6 +17,7 @@ def register_ranking_strategy(name: str):
     """Register a ranking strategy using a decorator."""
 
     def decorator(strategy: Callable):
+        """Register a strategy under a unique name and return the original function."""
         if name in RANKING_STRATEGIES:
             raise ValueError(f"Strategy '{name}' is already registered.")
 

@@ -15,15 +15,18 @@ class DataLoader:
     DESTINATION_ID_PATTERN=re.compile(r'DEST-[0-9]{3}\Z')
     @staticmethod
     def rows(path):
+        """Read a CSV file and yield its records as dictionaries."""
         with open(path,encoding='utf-8-sig',newline='') as f:
             reader=csv.DictReader(f)
             if not reader.fieldnames: raise DataValidationError('Missing CSV header')
             yield from reader
     @staticmethod
     def clean(row):
+        """Remove surrounding whitespace and normalize empty CSV field values."""
         return {str(k).strip():str(v or '').strip() for k,v in row.items() if k is not None}
     @classmethod
     def load_destinations(cls, path):
+        """Load valid destinations while rejecting invalid or duplicate records."""
         result = {}
     
         for i, raw in enumerate(cls.rows(path), 2):
@@ -55,6 +58,7 @@ class DataLoader:
         return result
     @classmethod
     def load_companies(cls,path):
+        """Loads valid bus companies and reject records with invalid attributes."""
         result={}
         for i,raw in enumerate(cls.rows(path),2):
             r=cls.clean(raw)
@@ -69,6 +73,7 @@ class DataLoader:
         return result
     @classmethod
     def load_offers(cls,path,valid_companies=None,valid_destinations=None):
+        """Validate bus offers and return accepted records with an error count."""
         companies=valid_companies if valid_companies is not None else {}
         destinations=valid_destinations if valid_destinations is not None else {}
         result=[]; errors=0; seen=set()

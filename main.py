@@ -23,6 +23,7 @@ PROFILES = [
 
 # Loads and validate the CSV data before starting the application.
 def load_marketplace(repository=None):
+    """Loads marketplace CSV data and synchronize seat availability when requested."""
     destinations=DataLoader.load_destinations(ROOT/'data'/'destinations.csv')
     companies=DataLoader.load_companies(ROOT/'data'/'companies.csv')
     offers,errors=DataLoader.load_offers(ROOT/'data'/'offers.csv',companies,destinations)
@@ -31,6 +32,7 @@ def load_marketplace(repository=None):
         for o in offers:o.available_seats=repository.remaining(o.offer_id)
     return destinations,companies,offers,errors
 def run_pipeline():
+    """Runs the command-line demonstration for the predefined traveller profiles."""
     repo=BookingRepository();destinations,companies,offers,errors=load_marketplace(repo)
     print(f'Loaded {len(companies)} companies, {len(destinations)} destinations, {len(offers)} offers; {errors} invalid.')
     for i,(name,destination,budget,transfers,time,weights) in enumerate(PROFILES,1):

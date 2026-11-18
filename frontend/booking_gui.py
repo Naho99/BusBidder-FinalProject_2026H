@@ -50,7 +50,8 @@ class BookingGUI:
         }
         profile_frame = ttk.LabelFrame(root, text='Traveler type', padding=8)
         profile_frame.pack(fill='x', padx=12)
-        # Keep the label and dropdown together in their own frame.
+
+    
         selection_frame = ttk.Frame(profile_frame)
         selection_frame.grid(row=0, column=0, columnspan=3, sticky='w')
 
@@ -128,6 +129,7 @@ class BookingGUI:
 
         
     def update_profile_description(self, *_):
+        """Updates the description displayed for the selected traveller profile."""
         descriptions = {
             'Budget Traveler': 'Prioritizes affordable tickets.',
             'Business Traveler': 'Prioritizes shorter journeys and convenient departures.',
@@ -137,6 +139,7 @@ class BookingGUI:
 
     # Apply the selected preferences and show the best eligible offers.
     def search(self):
+            """Validate user inputs, rank eligible offers, and display the results."""
             try:
                 # Validate name
                 if not self.name.get().strip():
@@ -246,7 +249,9 @@ class BookingGUI:
             except Exception as e:
                 messagebox.showerror("Invalid request", str(e))
         # Save the selected booking, then refresh the displayed seat count.
+
     def show_score_breakdown(self, event=None):
+        """Displays the individual criterion scores for the selected bus offer."""
         selected = self.tree.selection()
 
         if not selected:
@@ -270,6 +275,7 @@ class BookingGUI:
             f"Total: {scored_offer.total_score:.2f}"
         )
     def book(self):
+        """Confirms the selected offer, create a booking, and refresh availability."""
         selected=self.tree.selection()
 
         if not selected or not self.traveller:
@@ -294,4 +300,5 @@ class BookingGUI:
             self.search()
         except Exception as e:messagebox.showerror('Booking failed',str(e))
 def launch():
+    """Creates the Tkinter application window and start its event loop."""
     root=tk.Tk();BookingGUI(root);root.mainloop()

@@ -15,6 +15,8 @@ from src.ranking import OfferRanker
 from src.booking import BookingService
 from database.db_manager import BookingRepository
 
+# Verifies that the application correctly handles various scenarios, including valid datasets, reproducibility of rankings, invalid weights, budget and seat constraints, time convenience scoring, invalid and duplicate records, ranking strategy registration, duplicate booking references, invalid transfer limits, missing files, persistent bookings, unknown offers, and tie-breaking rules.
+
 class BusBidderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

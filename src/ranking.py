@@ -20,6 +20,7 @@ class OfferRanker:
 
     @staticmethod
     def filter_hard_constraints(offers, traveller):
+        """Return offers that satisfy the traveller's mandatory requirements."""
         accepted = []
 
         for offer in offers:
@@ -36,6 +37,7 @@ class OfferRanker:
 
     @classmethod
     def rank_offers(cls, offers, traveller):
+        """Calculate weighted scores and sort eligible offers by their ranking."""
         valid = cls.filter_hard_constraints(offers, traveller)
 
         if not valid:
@@ -46,6 +48,7 @@ class OfferRanker:
         flexes = [x.flexibility_score for x in valid]
 
         def low(value, values):
+            """Normalize values to a 0–100 score where lower values are preferred."""
             minimum = min(values)
             maximum = max(values)
 
@@ -56,6 +59,7 @@ class OfferRanker:
             return score
 
         def high(value, values):
+            """Normalize values to a 0–100 score where higher values are preferred."""
             minimum = min(values)
             maximum = max(values)
 
@@ -116,4 +120,5 @@ class OfferRanker:
     
 @register_ranking_strategy("weighted")
 def weighted_ranking(offers, traveller):
+    """Execute the registered weighted ranking strategy."""
     return OfferRanker.rank_offers(offers, traveller)
