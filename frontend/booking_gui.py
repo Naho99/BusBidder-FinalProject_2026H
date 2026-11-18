@@ -145,6 +145,10 @@ class BookingGUI:
                 # Validate budget
                 if not self.budget.get().strip():
                     raise ValueError("Please enter a budget in EUR.")
+                
+                # Validate time
+                if not self.time.get().strip():
+                    raise ValueError("Please enter a preferred departure time (HH:MM).")
     
                 # Get ranking weights
                 if self.profile.get() == 'Custom':
